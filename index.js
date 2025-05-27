@@ -57,7 +57,7 @@ async function run() {
         $set: updatedRoommate,
       };
 
-      
+    
       const result = await roommatesCollection.updateOne(
         filter,
         updatedDoc,
