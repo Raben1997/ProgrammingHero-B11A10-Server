@@ -24,7 +24,7 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
+    // await client.connect();
 
     const roommatesCollection = client
       .db("roommateFinderDB")
@@ -57,13 +57,22 @@ async function run() {
         $set: updatedRoommate,
       };
 
-    
       const result = await roommatesCollection.updateOne(
         filter,
         updatedDoc,
         options
       );
 
+      res.send(result);
+    });
+
+    app.patch("/roommate/like/:id", async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) };
+      const updatedDoc = {
+        $inc: { like: 1 },
+      };
+      const result = await roommatesCollection.findOneAndUpdate(filter, updatedDoc);
       res.send(result);
     });
 
@@ -75,7 +84,7 @@ async function run() {
     });
 
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
+    // await client.db("admin").command({ ping: 1 });
     console.log(
       "Pinged your deployment. You successfully connected to MongoDB!"
     );
@@ -86,9 +95,9 @@ async function run() {
 }
 run().catch(console.dir);
 
-app.get('/', (req, res) => {
-  res.send('Hello World!')
-})
+app.get("/", (req, res) => {
+  res.send("Hello World!");
+});
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
